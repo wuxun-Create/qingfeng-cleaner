@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>清风清理 · C 盘扫描与智能清理</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%236ee7b7'/%3E%3Cpath d='M11 17h16a4 4 0 1 0-4-4M11 24h21a4 4 0 1 1-4 4M11 31h10' stroke='%23071a13' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="i-scan" viewBox="0 0 24 24">
+      <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="M12 3l1.6 4.6L18 9l-4.4 1.4L12 15l-1.6-4.6L6 9l4.4-1.4L12 3Z" fill="currentColor"/>
+      <path d="M18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6Z" fill="currentColor" opacity=".7"/>
+      <path d="M5 15l.7 2 2 .7-2 .7L5 20.4l-.7-2-2-.7 2-.7L5 15Z" fill="currentColor" opacity=".5"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.6-7 9.8-4.1-2.2-7-5.4-7-9.8V5.8L12 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M8.8 12.1l2.1 2.1 4.3-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M4 7h16M10 4h4M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M15.8 15.8L20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24">
+      <path d="M12 4.5L21 20H3L12 4.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M12 10v4.2M12 17.2v.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M8.3 12.2l2.5 2.5 4.9-5.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="10" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M15 9V6.5A1.5 1.5 0 0 0 13.5 5H6.8A1.8 1.8 0 0 0 5 6.8v8.7A1.5 1.5 0 0 0 6.5 17H9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    </symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24">
+      <path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4.2l2 2.3H19a1.5 1.5 0 0 1 1.5 1.5v7.7A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-10Z" fill="currentColor" opacity=".16"/>
+      <path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4.2l2 2.3H19a1.5 1.5 0 0 1 1.5 1.5v7.7A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-10Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-file" viewBox="0 0 24 24">
+      <path d="M6 3.8h7.2L18.5 9v11.2H6V3.8Z" fill="currentColor" opacity=".12"/>
+      <path d="M6 3.8h7.2L18.5 9v11.2H6V3.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M13 4v5.2h5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="5.5" y="10" width="13" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M8.5 10V7.8a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24">
+      <path d="M19 4.5c-7 .5-12 4.5-13 10-.4 2.5.9 4.7 3.2 5.4 3.3 1 6.9-.7 8.6-3.8 1.6-3 .8-6.2-1.3-7.8 1.5-.9 2.4-2.2 2.5-3.8Z" fill="currentColor" opacity=".18"/>
+      <path d="M19 4.5c-7 .5-12 4.5-13 10-.4 2.5.9 4.7 3.2 5.4 3.3 1 6.9-.7 8.6-3.8 1.6-3 .8-6.2-1.3-7.8 1.5-.9 2.4-2.2 2.5-3.8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M6 20c2.7-5.4 6.2-8.8 10.8-10.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40">
+            <rect x="1" y="1" width="38" height="38" rx="9" fill="#1c1c1f"/>
+            <path d="M10 14h12.5a3 3 0 1 0-2.9-3.8M10 20h16a3 3 0 1 1-2.9 3.8M10 26h7.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>清风清理</h1>
+          <p>C 盘扫描 · 来源识别 · 智能清理</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="scan-mode-tag" id="lastScanTag">尚未扫描</span>
+        <span class="admin-badge" id="adminBadge">
+          <span class="dot"></span><span id="adminText">检测权限中…</span>
+        </span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero card" id="hero">
+        <div class="hero-drive">
+          <div class="ring-wrap">
+            <svg class="drive-ring" viewBox="0 0 140 140" aria-hidden="true">
+              <circle class="ring-track" cx="70" cy="70" r="60" />
+              <circle class="ring-value" id="ringValue" cx="70" cy="70" r="60" />
+            </svg>
+            <div class="ring-center">
+              <strong id="drivePercent">--<small>%</small></strong>
+              <span>已使用</span>
+            </div>
+          </div>
+          <div class="drive-meta">
+            <h2>C 盘</h2>
+            <p class="drive-free"><strong id="freeSpace">--</strong> 可用</p>
+            <p class="drive-sub" id="driveSub">读取磁盘信息…</p>
+            <span class="drive-health" id="driveHealth">—</span>
+          </div>
+        </div>
+
+        <div class="hero-copy">
+          <div class="hero-eyebrow"><svg class="icon"><use href="#i-leaf"/></svg> 只读扫描，不动你的文件</div>
+          <h3 id="heroTitle">扫描并清理 C 盘</h3>
+          <p id="heroDesc">识别缓存、临时文件与升级残留，标出每个目录来自哪个程序、能否删除。清理前由你逐项确认。</p>
+          <ul class="hero-points">
+            <li><svg class="icon"><use href="#i-shield"/></svg> 系统关键位置自动锁定</li>
+            <li><svg class="icon"><use href="#i-scan"/></svg> 追溯到具体的 exe</li>
+            <li><svg class="icon"><use href="#i-check"/></svg> 三级安全判断</li>
+          </ul>
+        </div>
+
+        <div class="hero-actions" id="heroActions">
+          <button class="scan-btn primary" id="smartScanBtn" type="button">
+            <span class="scan-btn-icon"><svg class="icon"><use href="#i-spark"/></svg></span>
+            <span class="scan-btn-text"><strong>智能扫描</strong><small>已知缓存位置 · 通常几秒</small></span>
+          </button>
+          <button class="scan-btn secondary" id="deepScanBtn" type="button">
+            <span class="scan-btn-icon"><svg class="icon"><use href="#i-scan"/></svg></span>
+            <span class="scan-btn-text"><strong>深度扫描</strong><small>全盘查找缓存与残留 · 较慢</small></span>
+          </button>
+          <p class="scan-note">扫描过程只读取文件信息，不会上传任何数据</p>
+        </div>
+
+        <div class="scan-progress hidden" id="scanProgress">
+          <div class="progress-top">
+            <div class="progress-label">
+              <span class="pulse-dot"></span>
+              <span id="progressLabel">正在扫描…</span>
+            </div>
+            <span class="progress-percent" id="progressPercent">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-meta">
+            <span class="progress-current" id="progressCurrent"></span>
+            <span class="progress-counts" id="progressCounts"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="results hidden" id="resultsSection">
+        <div class="summary-grid" id="summaryGrid"></div>
+
+        <div class="toolbar card">
+          <div class="verdict-tabs" id="verdictTabs" role="tablist"></div>
+          <div class="toolbar-filters">
+            <label class="select-wrap">
+              <select id="categoryFilter" class="select" aria-label="按类型筛选"></select>
+            </label>
+            <label class="select-wrap">
+              <select id="sortSelect" class="select" aria-label="排序方式">
+                <option value="smart">智能优先级</option>
+                <option value="size">大小从大到小</option>
+                <option value="name">名称 A → Z</option>
+              </select>
+            </label>
+            <label class="search-box">
+              <svg class="icon"><use href="#i-search"/></svg>
+              <input id="searchInput" type="text" placeholder="搜索路径、程序或原因" autocomplete="off" />
+            </label>
+          </div>
+        </div>
+
+        <div class="table-card card">
+          <div class="table-scroll">
+            <table class="file-table">
+              <thead>
+                <tr>
+                  <th class="col-check"><input type="checkbox" id="selectAll" aria-label="全选当前列表" /></th>
+                  <th class="col-name">文件 / 文件夹</th>
+                  <th class="col-owner">来源程序</th>
+                  <th class="col-category">类型</th>
+                  <th class="col-verdict">智能判断</th>
+                  <th class="col-size">大小</th>
+                  <th class="col-modified">最后修改</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+          <div class="table-empty hidden" id="tableEmpty">
+            <div class="empty-icon"><svg class="icon"><use href="#i-leaf"/></svg></div>
+            <p id="tableEmptyText">没有符合筛选条件的项目</p>
+          </div>
+        </div>
+        <p class="result-note" id="resultNote"></p>
+      </section>
+
+      <section class="features" id="welcomeSection">
+        <div class="feature card">
+          <div class="feature-icon"><svg class="icon"><use href="#i-scan"/></svg></div>
+          <h3>只读扫描</h3>
+          <p>遍历已知缓存位置与应用数据目录，只统计大小和来源，不读取内容、不修改文件。</p>
+        </div>
+        <div class="feature card">
+          <div class="feature-icon"><svg class="icon"><use href="#i-shield"/></svg></div>
+          <h3>来源可追溯</h3>
+          <p>结合缓存规则、安装目录与 Windows 应用包，判断缓存属于哪个 exe，并标出确认程度。</p>
+        </div>
+        <div class="feature card">
+          <div class="feature-icon"><svg class="icon"><use href="#i-alert"/></svg></div>
+          <h3>分级判断</h3>
+          <p>安全、需确认、不建议删除。微信记录、聊天文件、pnpm 仓库等会被锁住，无法勾选。</p>
+        </div>
+        <div class="feature card">
+          <div class="feature-icon"><svg class="icon"><use href="#i-lock"/></svg></div>
+          <h3>白名单删除</h3>
+          <p>只接受本次扫描生成的项目，路径与判断经过二次校验，系统关键文件不在删除范围。</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer" id="appFooter">
+      <span>本地运行，不上传数据</span>
+      <span>删除操作不可撤销</span>
+    </footer>
+  </div>
+
+  <div class="clean-bar hidden" id="cleanBar" role="region" aria-label="清理操作">
+    <div class="clean-summary">
+      <div class="clean-main">
+        <strong id="selectedInfo">未选择项目</strong>
+        <span id="selectedSub">勾选要清理的项目，或点击“全选安全项”</span>
+      </div>
+      <div class="clean-size" id="selectedSize">0 B</div>
+    </div>
+    <div class="clean-actions">
+      <button class="btn quiet" id="clearSelection" type="button">清空</button>
+      <button class="btn ghost" id="selectSafeBtn" type="button">全选安全项</button>
+      <button class="btn danger" id="cleanBtn" type="button" disabled>
+        <svg class="icon"><use href="#i-trash"/></svg>
+        <span>一键清理</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="modal-mask hidden" id="confirmMask">
+    <div class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-badge danger"><svg class="icon"><use href="#i-alert"/></svg></div>
+      <h3 id="confirmTitle">确认永久删除？</h3>
+      <p class="modal-desc">以下项目将被<strong>永久删除，不会进入回收站</strong>。请确认它们不再需要。</p>
+      <div class="confirm-stats">
+        <div><strong id="confirmCount">0</strong><span>个项目</span></div>
+        <div class="divider"></div>
+        <div><strong id="confirmSize">0 B</strong><span>预计释放</span></div>
+      </div>
+      <div class="confirm-list" id="confirmList"></div>
+      <p class="modal-note" id="confirmNote"></p>
+      <div class="modal-actions">
+        <button class="btn ghost" id="confirmCancel" type="button">取消</button>
+        <button class="btn danger" id="confirmOk" type="button">确认清理</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask hidden" id="resultMask">
+    <div class="modal result-modal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <div class="modal-badge success" id="resultBadge"><svg class="icon"><use href="#i-check"/></svg></div>
+      <h3 id="resultTitle">清理完成</h3>
+      <p class="modal-desc" id="resultDesc">空间已经释放。</p>
+      <div class="result-hero">
+        <strong id="resultFreed">0 B</strong>
+        <span>已释放空间</span>
+      </div>
+      <div class="result-stats">
+        <div><strong id="resultDeleted">0</strong><span>成功删除</span></div>
+        <div><strong id="resultFailed">0</strong><span>未能删除</span></div>
+      </div>
+      <div class="fail-list hidden" id="failList"></div>
+      <div class="modal-actions">
+        <button class="btn primary-solid" id="resultClose" type="button">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask hidden" id="detailMask">
+    <div class="modal detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <button class="modal-close" id="detailClose" type="button" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button>
+      <div class="detail-head">
+        <div class="detail-fileicon" id="detailIcon"><svg class="icon"><use href="#i-folder"/></svg></div>
+        <div>
+          <h3 id="detailTitle">项目详情</h3>
+          <p id="detailSubtitle"></p>
+        </div>
+      </div>
+      <div class="detail-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

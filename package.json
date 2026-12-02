@@ -1,0 +1,12 @@
+{
+  "name": "qingfeng-cleaner",
+  "private": true,
+  "version": "2.0.0",
+  "description": "C 盘缓存扫描与智能清理：Python 后端 + React 前端",
+  "scripts": {
+    "dev": "python scripts/dev.py",
+    "build": "npm --prefix frontend run build",
+    "start": "python -m backend --open",
+    "exe": "python scripts/build_exe.py"
+  }
+}

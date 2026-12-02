@@ -1,0 +1,14 @@
+{
+  "name": "qingfeng-c-cleaner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "扫描 C 盘、识别缓存来源与所属程序、智能判断可删除性的一键清理工具",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.15"
+  }
+}
