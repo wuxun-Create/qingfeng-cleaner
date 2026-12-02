@@ -31,3 +31,9 @@ desktop.ini
 
 # 发布产物（由 build_exe.py 生成，不入库）
 release/
+
+# 本地凭据（绝不入库）
+.token
+
+# Windows 快捷方式（本地生成）
+*.lnk

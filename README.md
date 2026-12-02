@@ -57,7 +57,7 @@
 
 ## 下载即用
 
-不想装环境，直接去 [Releases](https://github.com/USERNAME/qingfeng-cleaner/releases) 下载最新版的 `qingfeng-cleaner-Windows.zip`，解压后双击 `清风清理.exe` 即可。
+不想装环境，直接去 [Releases](https://github.com/wuxun-Create/qingfeng-cleaner/releases) 下载最新版的 `qingfeng-cleaner-Windows.zip`，解压后双击 `清风清理.exe` 即可。
 
 ## 打包成 exe
 
@@ -87,9 +87,16 @@ python scripts/build_exe.py --onefile  # 单文件，便于分发但启动慢
 > ```
 > 窗口使用系统自带的 WebView2 运行时（Win10/11 默认已装）；若缺失会自动退回浏览器模式。
 
-## 运行
+## 从源码运行
 
 需要 Python 3.10+。日常使用不需要 Node.js；只有改前端或首次构建才需要 Node 18+。
+
+```bash
+git clone https://github.com/wuxun-Create/qingfeng-cleaner.git
+cd qingfeng-cleaner
+python -m pip install pywebview pythonnet
+python -m backend
+```
 
 ### 方式一：双击 `start.bat`
 
